@@ -243,6 +243,15 @@ tbody tr:nth-child(even) { background: #f8fafc; }
   <div class="head-note">Data: CSV ter-embed di halaman ini</div>
 </header>
 
+<nav class="tabs">
+  <button type="button" class="tab-btn active" data-tab="utama">🏠 Utama - Q4</button>
+  <button type="button" class="tab-btn" data-tab="stok">📦 Laporan Stok</button>
+  <button type="button" class="tab-btn" data-tab="penjualan">💰 Laporan Penjualan</button>
+  <button type="button" class="tab-btn" data-tab="po">🧾 PO Kontrol</button>
+</nav>
+
+<div id="tab-utama" class="tab-panel active">
+
 <section class="panel">
   <input id="search" type="text" placeholder="Cari item / entitas / supplier / tipe..." />
   <select id="fEntitas"><option value="all">Semua Entitas</option></select>
@@ -307,8 +316,76 @@ tbody tr:nth-child(even) { background: #f8fafc; }
         </tr>
       </thead>
       <tbody></tbody>
-    </table>
+          </table>
   </div>
+</section>
+</div>
+
+<!-- TAB STOK -->
+<section id="tab-stok" class="tab-panel">
+  <section class="panel">
+    <input id="searchStok" type="text" placeholder="Cari SKU / entitas di stok.csv..." style="flex:1;min-width:220px" />
+  </section>
+  <section class="kpis" id="kpiStokTab"></section>
+  <section class="grid">
+    <article class="card">
+      <h2>Top Total Stok (Pusat + Cabang)</h2>
+      <div id="stokTopList" class="list"></div>
+    </article>
+    <article class="card">
+      <h2>Top PO Outstanding (dari stok.csv)</h2>
+      <div id="stokPoList" class="list"></div>
+    </article>
+  </section>
+  <section class="card table-card">
+    <h2>Laporan Stok</h2>
+    <p class="note">Total On Hand = Stock On Hand Pusat + Stock On Hand Cabang. Bila keduanya kosong/0, dipakai Stock On Hand Nasional. Total + Outstanding = Total On Hand + PO Outstanding. Kolom Demand* diambil dari Tab Utama berdasarkan SKU + Entitas.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>SKU</th><th>Entitas</th><th>Pusat</th><th>Cabang</th><th>Total On Hand</th><th>PO Outstanding</th><th>Total + Outstanding</th><th>Demand*</th><th>Status</th></tr></thead>
+      <tbody id="stokTableBody"></tbody>
+    </table></div>
+  </section>
+</section>
+
+<!-- TAB PENJUALAN -->
+<section id="tab-penjualan" class="tab-panel">
+  <section class="kpis" id="kpiSalesTab"></section>
+  <section class="grid">
+    <article class="card">
+      <h2>Realisasi Sales per Bulan</h2>
+      <div id="salesTabMonthly" class="mini-kpis"></div>
+      <div id="salesTabList" class="list"></div>
+    </article>
+    <article class="card">
+      <h2>Top Nominal Sales</h2>
+      <div id="salesTabNominalList" class="list"></div>
+    </article>
+  </section>
+  <section class="card table-card">
+    <h2>Tabel Laporan Penjualan</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Item</th><th>Entitas</th><th>Demand</th><th>Actual</th><th>% Realisasi</th><th>Nominal</th><th>Okt</th><th>Nov</th><th>Des</th></tr></thead>
+      <tbody id="salesTabTableBody"></tbody>
+    </table></div>
+  </section>
+</section>
+
+<!-- TAB PO KONTROL -->
+<section id="tab-po" class="tab-panel">
+  <section class="kpis" id="kpiPoTab"></section>
+  <section class="grid">
+    <article class="card">
+      <h2>Top PO Outstanding</h2>
+      <div id="poTabList" class="list"></div>
+    </article>
+  </section>
+  <section class="card table-card">
+    <h2>Tabel PO Kontrol &amp; Outstanding</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Item</th><th>Entitas</th><th>Supplier</th><th>Demand</th><th>Supply</th><th>Actual</th><th>Gap</th><th>PO Outstanding</th></tr></thead>
+      <tbody id="poTabTableBody"></tbody>
+    </table></div>
+  </section>
 </section>
 
 <script type="text/plain" id="csvData">
@@ -1050,6 +1127,267 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 
 populateFilters();
 refresh();
+.tabs{display:flex;gap:8px;padding:16px 22px 0;overflow-x:auto}
+.tab-btn{background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600;white-space:nowrap}
+.tab-btn:hover{border-color:#2563eb;color:#2563eb}
+.tab-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+</script>
+  <script>
+// ===== TAB TAMBAHAN: Stok (stok.csv), Penjualan, PO Kontrol =====
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+function idxBy(headers,names,fb=-1){
+  const norm=headers.map(h=>String(h||'').trim().toLowerCase());
+  for(const n of names){ const i=norm.indexOf(n); if(i>=0) return i; }
+  return fb;
+}
+
+// --- STOK: Jenis Inner, Entitas, Pusat, Cabang, Nasional, PO Outstanding ---
+function buildStokFile(parsed){
+  if(!parsed.length) return [];
+  const h=parsed[0];
+  const iSku=idxBy(h,['jenis inner','sku','item','nama item','produk'],0);
+  const iEnt=idxBy(h,['entitas'],1);
+  const iPus=idxBy(h,['stock on hand pusat','stok on hand pusat','stock pusat','stok pusat','pusat']);
+  const iCab=idxBy(h,['stock on hand cabang','stok on hand cabang','stock cabang','stok cabang','cabang']);
+  const iNas=idxBy(h,['stock on hand nasional','stok on hand nasional','stok nasional','nasional']);
+  const iPo=idxBy(h,['po outstanding','outstanding po','outstanding']);
+  const out=[];
+  for(let i=1;i<parsed.length;i++){
+    const r=parsed[i];
+    const sku=String(r[iSku]||'').trim();
+    if(!sku) continue;
+    const low=sku.toLowerCase();
+    if(low==='total'||low.includes('project khusus')) continue;
+    const pusat=iPus>=0?toNum(r[iPus]):0;
+    const cabang=iCab>=0?toNum(r[iCab]):0;
+    const nasional=iNas>=0?toNum(r[iNas]):0;
+    const po=iPo>=0?toNum(r[iPo]):0;
+    const onHand=(pusat===0&&cabang===0&&nasional!==0)?nasional:pusat+cabang;
+    out.push({sku,entitas:String(r[iEnt]||'').trim()||'Lainnya',pusat,cabang,nasional,poOutstanding:po,onHand,totalPlusPo:onHand+po});
+  }
+  return out;
+}
+
+// --- PENJUALAN: format sales.csv (atau format Q4 lama, keduanya terbaca) ---
+function buildSalesFile(parsed){
+  if(!parsed.length) return [];
+  const h=parsed[0];
+  const v=(r,i)=>i>=0?toNum(r[i]):0;
+  const s=(r,i)=>i>=0?String(r[i]||'').trim():'';
+  const iItem=idxBy(h,['sku','jenis inner','item','nama item','produk'],1);
+  const iEnt=idxBy(h,['entitas'],2);
+  const iHarga=idxBy(h,['harga jual','harga','price'],5);
+  const iDQ4=idxBy(h,['demand q4','total demand','demand'],7);
+  const iDO=idxBy(h,['demand oktober','demand okt'],9);
+  const iAO=idxBy(h,['actual sales okt','actual sales oktober','actual okt','sales okt','realisasi okt'],11);
+  const iDN=idxBy(h,['demand november','demand nov'],13);
+  const iAN=idxBy(h,['actual sales nov','actual sales november','actual nov','sales nov','realisasi nov'],15);
+  const iDD=idxBy(h,['demand desember','demand des'],17);
+  const iAD=idxBy(h,['actual sales des','actual sales desember','actual des','sales des','realisasi des'],19);
+  const iTot=idxBy(h,['total sales q4','actual sales q4','total actual','actual q4'],21);
+  const iQty=idxBy(h,['qty terjual','qty','quantity','terjual']);
+  const iNom=idxBy(h,['nominal q4','nominal','total nominal','nilai','omzet','amount']);
+  const out=[];
+  for(let i=1;i<parsed.length;i++){
+    const r=parsed[i];
+    const item=s(r,iItem);
+    if(!item||item.toLowerCase()==='total') continue;
+    const dO=v(r,iDO),aO=v(r,iAO),dN=v(r,iDN),aN=v(r,iAN),dD=v(r,iDD),aD=v(r,iAD);
+    const monthlyDemand=dO+dN+dD, monthlyActual=aO+aN+aD;
+    const dq4=v(r,iDQ4);
+    const totalDemand=dq4>0?dq4:monthlyDemand;
+    const tot=v(r,iTot), qty=v(r,iQty);
+    const totalActual=tot>0?tot:(monthlyActual>0?monthlyActual:qty);
+    const harga=v(r,iHarga), nom=v(r,iNom);
+    out.push({item,entitas:s(r,iEnt)||'Lainnya',harga,totalDemand,totalActual,
+      salesNominal:nom>0?nom:totalActual*harga,
+      demandOkt:dO,actualOkt:aO,demandNov:dN,actualNov:aN,demandDes:dD,actualDes:aD});
+  }
+  return out;
+}
+
+// --- PO: format po.csv (atau format Q4 lama, keduanya terbaca) ---
+function buildPoFile(parsed){
+  if(!parsed.length) return [];
+  const h=parsed[0];
+  const v=(r,i)=>i>=0?toNum(r[i]):0;
+  const s=(r,i)=>i>=0?String(r[i]||'').trim():'';
+  const iItem=idxBy(h,['sku','jenis inner','item','nama item','produk'],1);
+  const iEnt=idxBy(h,['entitas'],2);
+  const iSup=idxBy(h,['supplier','vendor','pemasok'],31);
+  const iPoNo=idxBy(h,['no po','nomor po','po number','no. po']);
+  const iQtyPO=idxBy(h,['qty po','qty order','quantity po','qty']);
+  const iQtyRecv=idxBy(h,['qty diterima','qty masuk','diterima','received']);
+  const iPoOut=idxBy(h,['po outstanding','outstanding po','outstanding'],23);
+  const iDQ4=idxBy(h,['demand q4','total demand','demand'],7);
+  const iSupQ4=idxBy(h,['supply q4','total supply']);
+  const iSO=idxBy(h,['supply oktober','supply okt'],10);
+  const iSN=idxBy(h,['supply november','supply nov'],14);
+  const iSD=idxBy(h,['supply desember','supply des'],18);
+  const iTotA=idxBy(h,['total sales q4','actual sales q4','total actual','actual q4'],21);
+  const iAO=idxBy(h,['actual sales okt','actual sales oktober','actual okt','sales okt','realisasi okt']);
+  const iAN=idxBy(h,['actual sales nov','actual sales november','actual nov','sales nov','realisasi nov']);
+  const iAD=idxBy(h,['actual sales des','actual sales desember','actual des','sales des','realisasi des']);
+  const out=[];
+  for(let i=1;i<parsed.length;i++){
+    const r=parsed[i];
+    const item=s(r,iItem);
+    if(!item||item.toLowerCase()==='total') continue;
+    const qtyPO=v(r,iQtyPO), qtyRecv=v(r,iQtyRecv);
+    const poRaw=iPoOut>=0&&String(r[iPoOut]||'').trim()!=='';
+    const poOutstanding=poRaw?v(r,iPoOut):(qtyPO>0?Math.max(0,qtyPO-qtyRecv):0);
+    const supQ4=v(r,iSupQ4);
+    const monthlySupply=supQ4>0?supQ4:(v(r,iSO)+v(r,iSN)+v(r,iSD));
+    const totA=v(r,iTotA);
+    const totalActual=totA>0?totA:(v(r,iAO)+v(r,iAN)+v(r,iAD));
+    const totalDemand=v(r,iDQ4);
+    out.push({item,entitas:s(r,iEnt)||'Lainnya',supplier:s(r,iSup),poNo:s(r,iPoNo),
+      totalDemand,monthlySupply,totalActual,poOutstanding,
+      gap:Math.max(0,totalDemand-totalActual)});
+  }
+  return out;
+}
+
+// Fallback: bila sales.csv / po.csv belum diupload, tab memakai data Tab Utama
+function salesFallback(){
+  return rows.map(r=>({item:r.item,entitas:r.entitas,harga:r.harga,totalDemand:r.totalDemand,totalActual:r.totalActual,salesNominal:r.salesNominal,demandOkt:r.demandOkt,actualOkt:r.actualOkt,demandNov:r.demandNov,actualNov:r.actualNov,demandDes:r.demandDes,actualDes:r.actualDes}));
+}
+function poFallback(){
+  return rows.map(r=>({item:r.item,entitas:r.entitas,supplier:r.supplier,poNo:'-',totalDemand:r.totalDemand,monthlySupply:r.monthlySupply,totalActual:r.totalActual,poOutstanding:r.poOutstanding,gap:Math.max(0,r.totalDemand-r.totalActual)}));
+}
+
+async function tryLoad(file,builder){
+  try{
+    const res=await fetch(file+'?t='+Date.now(),{cache:'no-store'});
+    if(!res.ok) return null;
+    const text=await res.text();
+    if(text.trim().startsWith('<')) return null;
+    const data=builder(parseCSV(text));
+    return data.length?data:null;
+  }catch(e){ return null; }
+}
+
+let stokRows=[],salesRows=[],poRows=[];
+const demandMap=new Map(rows.map(r=>[String(r.item).trim().toLowerCase()+'|'+String(r.entitas).trim().toLowerCase(),r.totalDemand]));
+
+function renderStokTab(){
+  const q=String(document.getElementById('searchStok').value||'').trim().toLowerCase();
+  const data=stokRows.filter(r=>!q||(r.sku+' '+r.entitas).toLowerCase().includes(q));
+  const onHand=sum(data,'onHand'), po=sum(data,'poOutstanding');
+  document.getElementById('kpiStokTab').innerHTML=
+    kpi('Total Baris Stok',fmtNum.format(data.length),'dari stok.csv','blue')+
+    kpi('Total On Hand',fmtNum.format(onHand),'Pusat '+fmtNum.format(sum(data,'pusat'))+' + Cabang '+fmtNum.format(sum(data,'cabang')),'green')+
+    kpi('PO Outstanding',fmtNum.format(po),'terakhir outstanding','orange')+
+    kpi('Total + Outstanding',fmtNum.format(onHand+po),'on hand + PO','purple')+
+    kpi('SKU Kosong Ada PO',fmtNum.format(data.filter(r=>r.onHand<=0&&r.poOutstanding>0).length),'menunggu kiriman','red');
+
+  const topOn=[...data].sort((a,b)=>b.onHand-a.onHand).slice(0,10);
+  const maxOn=Math.max(...topOn.map(r=>r.onHand),1);
+  document.getElementById('stokTopList').innerHTML=topOn.length?topOn.map(r=>`
+    <div class="bar-row"><div class="bar-label" title="${escapeHtml(r.sku)}">${escapeHtml(short(r.sku+' ('+r.entitas+')'))}</div>
+    <div class="bar"><div class="bar-fill green" style="width:${width(r.onHand,maxOn)}%"></div></div>
+    <div class="bar-value">${fmtNum.format(r.onHand)}<div class="small">P ${fmtNum.format(r.pusat)} • C ${fmtNum.format(r.cabang)}</div></div></div>`).join(''):'<div class="empty">stok.csv belum ditemukan</div>';
+
+  const topPo=[...data].filter(r=>r.poOutstanding>0).sort((a,b)=>b.poOutstanding-a.poOutstanding).slice(0,10);
+  const maxPo=Math.max(...topPo.map(r=>r.poOutstanding),1);
+  document.getElementById('stokPoList').innerHTML=topPo.length?topPo.map(r=>`
+    <div class="bar-row"><div class="bar-label">${escapeHtml(short(r.sku+' ('+r.entitas+')'))}</div>
+    <div class="bar"><div class="bar-fill orange" style="width:${width(r.poOutstanding,maxPo)}%"></div></div>
+    <div class="bar-value">${fmtNum.format(r.poOutstanding)}<div class="small">on hand ${fmtNum.format(r.onHand)}</div></div></div>`).join(''):'<div class="empty">Tidak ada PO outstanding di stok.csv</div>';
+
+  const table=[...data].sort((a,b)=>(((b.onHand<=0&&b.poOutstanding>0)?1:0)-((a.onHand<=0&&a.poOutstanding>0)?1:0))||b.poOutstanding-a.poOutstanding||b.onHand-a.onHand).slice(0,300);
+  document.getElementById('stokTableBody').innerHTML=table.length?table.map(r=>{
+    const dem=demandMap.get(r.sku.trim().toLowerCase()+'|'+r.entitas.trim().toLowerCase())||0;
+    const st=dem>0?stockStatus(r.onHand,dem):null;
+    return `<tr><td title="${escapeHtml(r.sku)}">${escapeHtml(short(r.sku,38))}</td><td>${escapeHtml(r.entitas)}</td>
+    <td>${fmtNum.format(r.pusat)}</td><td>${fmtNum.format(r.cabang)}</td><td><b>${fmtNum.format(r.onHand)}</b></td>
+    <td>${r.poOutstanding>0?`<span class="badge orange">${fmtNum.format(r.poOutstanding)}</span>`:fmtNum.format(r.poOutstanding)}</td>
+    <td>${fmtNum.format(r.totalPlusPo)}</td><td>${dem>0?fmtNum.format(dem):'-'}</td>
+    <td>${st?`<span class="badge ${st.cls}">${escapeHtml(st.name)}</span>`:'-'}</td></tr>`;
+  }).join(''):'<tr><td colspan="9" class="empty">stok.csv belum ada / belum ter-upload. Upload file stok.csv di folder yang sama dengan index.html (buka lewat GitHub Pages, bukan file://), lalu refresh.</td></tr>';
+}
+
+function renderSalesTab(){
+  const rs=salesRows;
+  const demand=sum(rs,'totalDemand'), actual=sum(rs,'totalActual'), nominal=sum(rs,'salesNominal');
+  document.getElementById('kpiSalesTab').innerHTML=
+    kpi('Actual Sales',fmtNum.format(actual),'unit','purple')+
+    kpi('Nominal Sales',fmtRp.format(nominal),'','blue')+
+    kpi('Realisasi',fmt1.format(demand?actual/demand*100:0)+'%',''+fmtNum.format(actual)+' / '+fmtNum.format(demand),'green')+
+    kpi('Demand',fmtNum.format(demand),'unit','blue');
+
+  document.getElementById('salesTabMonthly').innerHTML=[['Okt','actualOkt','demandOkt','green'],['Nov','actualNov','demandNov','blue'],['Des','actualDes','demandDes','purple']].map(([lbl,ak,dk,cls])=>{
+    const a=sum(rs,ak), d=sum(rs,dk), p=d?a/d*100:0;
+    return `<div class="mini-kpi"><div class="label">${lbl} - Actual / Demand</div><div class="value">${fmtNum.format(a)} <span style="font-size:12px;color:#64748b">/ ${fmtNum.format(d)} (${fmt1.format(p)}%)</span></div><div class="bar" style="margin-top:6px"><div class="bar-fill ${cls}" style="width:${width(p,100)}%"></div></div></div>`;
+  }).join('');
+
+  const byQty=topBy(rs,10,'totalActual'), maxQ=Math.max(...byQty.map(r=>r.totalActual),1);
+  document.getElementById('salesTabList').innerHTML=byQty.length?byQty.map(r=>`
+    <div class="bar-row"><div class="bar-label">${escapeHtml(short(r.item+' ('+r.entitas+')'))}</div>
+    <div class="bar"><div class="bar-fill purple" style="width:${width(r.totalActual,maxQ)}%"></div></div>
+    <div class="bar-value">${fmtNum.format(r.totalActual)} unit<div class="small">${fmtRp.format(r.salesNominal)}</div></div></div>`).join(''):'<div class="empty">Tidak ada data</div>';
+
+  const byNom=topBy(rs,10,'salesNominal'), maxN=Math.max(...byNom.map(r=>r.salesNominal),1);
+  document.getElementById('salesTabNominalList').innerHTML=byNom.length?byNom.map(r=>`
+    <div class="bar-row"><div class="bar-label">${escapeHtml(short(r.item+' ('+r.entitas+')'))}</div>
+    <div class="bar"><div class="bar-fill blue" style="width:${width(r.salesNominal,maxN)}%"></div></div>
+    <div class="bar-value"><div style="font-size:11px">${fmtRp.format(r.salesNominal)}</div><div class="small">${fmtNum.format(r.totalActual)} unit</div></div></div>`).join(''):'<div class="empty">Tidak ada data</div>';
+
+  const table=topBy(rs,300,'totalActual');
+  document.getElementById('salesTabTableBody').innerHTML=table.length?table.map(r=>`
+    <tr><td>${escapeHtml(short(r.item,38))}</td><td>${escapeHtml(r.entitas)}</td><td>${fmtNum.format(r.totalDemand)}</td><td><b>${fmtNum.format(r.totalActual)}</b></td>
+    <td>${progressBar(r.totalActual,r.totalDemand,'table-progress')}</td><td>${fmtRp.format(r.salesNominal)}</td>
+    <td>${fmtNum.format(r.actualOkt)}</td><td>${fmtNum.format(r.actualNov)}</td><td>${fmtNum.format(r.actualDes)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">Tidak ada data</td></tr>';
+}
+
+function renderPoTab(){
+  const rs=poRows;
+  const demand=sum(rs,'totalDemand'), actual=sum(rs,'totalActual'), supply=sum(rs,'monthlySupply'), po=sum(rs,'poOutstanding');
+  const aktif=rs.filter(r=>r.poOutstanding>0).length;
+  document.getElementById('kpiPoTab').innerHTML=
+    kpi('PO Outstanding',fmtNum.format(po),'unit belum diterima','orange')+
+    kpi('Item Ada Outstanding',fmtNum.format(aktif),'baris','red')+
+    kpi('Supply Coverage',fmt1.format(demand?supply/demand*100:0)+'%','supply / demand','green')+
+    kpi('Realisasi',fmt1.format(demand?actual/demand*100:0)+'%','','blue')+
+    kpi('Gap Demand-Actual',fmtNum.format(Math.max(0,demand-actual)),'unit','purple');
+
+  const chart=topBy(rs,10,'poOutstanding').filter(r=>r.poOutstanding>0), max=Math.max(...chart.map(r=>r.poOutstanding),1);
+  document.getElementById('poTabList').innerHTML=chart.length?chart.map(r=>`
+    <div class="bar-row"><div class="bar-label">${escapeHtml(short(r.item+' ('+r.entitas+')'))}</div>
+    <div class="bar"><div class="bar-fill orange" style="width:${width(r.poOutstanding,max)}%"></div></div>
+    <div class="bar-value">${fmtNum.format(r.poOutstanding)} PO<div class="small">${escapeHtml(r.supplier||'')} • gap ${fmtNum.format(r.gap)}</div></div></div>`).join(''):'<div class="empty">Tidak ada PO outstanding</div>';
+
+  const table=topBy(rs,300,'poOutstanding');
+  document.getElementById('poTabTableBody').innerHTML=table.length?table.map(r=>`
+    <tr><td>${escapeHtml(short(r.item,38))}${r.poNo&&r.poNo!=='-'?`<div style="font-size:11px;color:#64748b">${escapeHtml(r.poNo)}</div>`:''}</td>
+    <td>${escapeHtml(r.entitas)}</td><td>${escapeHtml(r.supplier||'-')}</td>
+    <td>${fmtNum.format(r.totalDemand)}</td><td>${fmtNum.format(r.monthlySupply)}</td><td>${fmtNum.format(r.totalActual)}</td><td>${fmtNum.format(r.gap)}</td>
+    <td>${r.poOutstanding>0?`<span class="badge orange">${fmtNum.format(r.poOutstanding)}</span>`:fmtNum.format(r.poOutstanding)}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Tidak ada data</td></tr>';
+}
+
+document.getElementById('searchStok').addEventListener('input',renderStokTab);
+
+(async function initTabs(){
+  const [st,sa,po]=await Promise.all([
+    tryLoad('stok.csv',buildStokFile),
+    tryLoad('sales.csv',buildSalesFile),
+    tryLoad('po.csv',buildPoFile)
+  ]);
+  stokRows=st||[];
+  salesRows=(sa&&sa.length)?sa:salesFallback();
+  poRows=(po&&po.length)?po:poFallback();
+  renderStokTab(); renderSalesTab(); renderPoTab();
+  const hn=document.querySelector('.head-note');
+  if(hn) hn.textContent='Stok: '+stokRows.length+' baris (stok.csv) • Sales: '+salesRows.length+' baris • PO: '+poRows.length+' baris • '+new Date().toLocaleString('id-ID');
+})();
 </script>
 </body>
 </html>
