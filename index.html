@@ -1,3 +1,39 @@
+<script type="text/plain" id="csvData">
+async function loadCsv() {
+  const url = "https://script.google.com/macros/s/AKfycbw4wcbGTKuPf-WWL74XlGAUzadvHbz2A41pj0h87OvNqwbgkx1SIq8ZeqSWPEtBIYHR/exec";
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Gagal ambil data: " + res.status);
+  return await res.text();
+}
+
+// Ganti bagian yang sebelumnya baca dari tag <script id="csvData">
+(async () => {
+  try {
+    const csvText = await loadCsv();
+    const parsedRows = parseCSV(csvText);
+
+    // Simpan ke variabel global yang digunakan render()
+    window.rows = parsedRows
+      .slice(1)
+      .filter(r => {
+        const item = (r[1] || "").trim();
+        const no = (r[0] || "").trim();
+        if (!item && !no) return false;
+        const lower = item.toLowerCase();
+        if (lower === "total" || lower === "npd") return false;
+        if (item.includes("Project Khusus") || item.includes("Pull System")) return false;
+        return true;
+      })
+      .map(buildRow);
+
+    populateFilters();
+    refresh();
+  } catch (err) {
+    console.error(err);
+    document.body.innerHTML = "<div style='padding:20px;color:red'>Gagal memuat data dari Google Sheets.</div>";
+  }
+})();
+</script>
 <!DOCTYPE html>
 <html lang="id">
 <head>
