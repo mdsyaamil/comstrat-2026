@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard SCM Q4 - Commercial Strategy Control</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f8fafc;
+  color: #1f2937;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  background: #0f172a;
+  color: white;
+}
+header h1 { margin: 0; font-size: 22px; }
+header p { margin: 6px 0 0; color: #94a3b8; font-size: 13px; }
+.head-note {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+.panel {
+  margin: 16px 22px;
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+input, select, button {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  outline: none;
+  background: white;
+}
+input:focus, select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+button {
+  cursor: pointer;
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+  font-weight: 600;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 0 22px 16px;
+}
+.kpi-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  border-top: 4px solid #2563eb;
+}
+.kpi-card.green { border-color: #16a34a; }
+.kpi-card.purple { border-color: #8b5cf6; }
+.kpi-card.orange { border-color: #f97316; }
+.kpi-card.red { border-color: #ef4444; }
+.kpi-label {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.kpi-value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+.kpi-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+  gap: 16px;
+  padding: 0 22px 16px;
+}
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.card h2 { margin: 0 0 12px; font-size: 16px; color: #0f172a; }
+.note { font-size: 12px; color: #64748b; margin: 0 0 12px; line-height: 1.5; }
+.legend {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #475569;
+  margin-bottom: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+  margin-right: 4px;
+}
+.list { display: flex; flex-direction: column; gap: 8px; }
+.bar-row {
+  display: grid;
+  grid-template-columns: 210px 1fr 130px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: #334155;
+}
+.bar-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-group { display: flex; flex-direction: column; gap: 3px; }
+.bar {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 999px; }
+.bar-value { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-value .small { font-size: 11px; color: #64748b; margin-top: 2px; }
+.green { background: #22c55e; }
+.blue { background: #3b82f6; }
+.purple { background: #8b5cf6; }
+.orange { background: #f97316; }
+.red { background: #ef4444; }
+.gray { background: #94a3b8; }
+.mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.mini-kpi {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+}
+.mini-kpi .label { font-size: 11px; color: #64748b; }
+.mini-kpi .value { font-size: 16px; font-weight: 700; margin-top: 3px; }
+.progress {
+  height: 16px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+  margin: 3px 0;
+}
+.progress.small { height: 10px; }
+.progress-fill { height: 100%; border-radius: 999px; }
+.progress span {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: #1f2937;
+  background: rgba(255,255,255,.75);
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.progress-stack { display: flex; flex-direction: column; gap: 2px; }
+.table-card { margin: 0 22px 24px; }
+.table-wrap {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead th {
+  position: sticky;
+  top: 0;
+  background: #0f172a;
+  color: white;
+  text-align: left;
+  padding: 9px;
+  z-index: 2;
+  white-space: nowrap;
+}
+tbody td {
+  padding: 8px 9px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+tbody tr:nth-child(even) { background: #f8fafc; }
+.badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge.green { background: #dcfce7; color: #166534; }
+.badge.orange { background: #ffedd5; color: #9a3412; }
+.badge.red { background: #fee2e2; color: #991b1b; }
+.badge.gray { background: #e5e7eb; color: #4b5563; }
+.progress.table-progress {
+  width: 130px;
+  height: 12px;
+  margin: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.progress.table-progress span { font-size: 9px; padding: 0 3px; }
+.empty { padding: 18px; text-align: center; color: #64748b; }
+@media (max-width: 720px) {
+  .bar-row { grid-template-columns: 130px 1fr 90px; }
+  .grid { grid-template-columns: 1fr; }
+  .bar-value { font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Dashboard SCM Q4</h1>
+    <p>Commercial Strategy Control - Stok, Sales, PO Outstanding, Progress Project</p>
+  </div>
+  <div class="head-note">Data: CSV ter-embed di halaman ini</div>
+</header>
+
+<section class="panel">
+  <input id="search" type="text" placeholder="Cari item / entitas / supplier / tipe..." />
+  <select id="fEntitas"><option value="all">Semua Entitas</option></select>
+  <select id="fTipe"><option value="all">Semua Tipe</option></select>
+  <select id="fCetakan"><option value="all">Semua Cetakan</option></select>
+  <select id="fProject"><option value="all">Semua Custom/Reguler</option></select>
+  <select id="fSupplier"><option value="all">Semua Supplier</option></select>
+  <button id="resetBtn" type="button">Reset</button>
+</section>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="grid">
+  <article class="card">
+    <h2>1. Stok vs Demand Q4</h2>
+    <div class="legend">
+      <span><span class="dot green"></span>Stock On Hand</span>
+      <span><span class="dot blue"></span>Demand Q4</span>
+    </div>
+    <div id="stockList" class="list"></div>
+  </article>
+
+  <article class="card">
+    <h2>2. Sales Q4</h2>
+    <div id="salesMonthly" class="mini-kpis"></div>
+    <div id="salesList" class="list"></div>
+  </article>
+
+  <article class="card">
+    <h2>3. PO Kontrol &amp; Outstanding</h2>
+    <div id="poSummary" class="mini-kpis"></div>
+    <div id="poList" class="list"></div>
+  </article>
+
+  <article class="card">
+    <h2>4. Progress Project Custom &amp; Reguler</h2>
+    <p class="note">
+      Asumsi: <strong>FC = Reguler</strong>, <strong>2W = Custom/2W</strong>.<br>
+      Bar atas: <strong>Actual Sales vs Demand Q4</strong>. Bar bawah: <strong>Supply vs Demand Q4</strong>.
+    </p>
+    <div id="progressList" class="list"></div>
+  </article>
+</section>
+
+<section class="card table-card">
+  <h2>Detail Data Terkendali</h2>
+  <div class="table-wrap">
+    <table id="detailTable">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Entitas</th>
+          <th>Custom/Reguler</th>
+          <th>Stok</th>
+          <th>Demand Q4</th>
+          <th>Status Stok</th>
+          <th>Actual Q4</th>
+          <th>Nilai Sales Q4</th>
+          <th>PO Outstanding</th>
+          <th>Progress Penjualan</th>
+          <th>Progress Supply</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<script type="text/plain" id="csvData">
+No,Jenis Inner,Entitas,Cetakan,,Harga Jual,EST HPP,Demand Q4,Stock On Hand,Demand Oktober,Supply Oktober,Actual Sales Okt,%Realisasi Okt,Demand November,Supply Nov,Actual Sales Nov,%realisasi Nov,Demand Desember,Supply Des,Actual Sales Des,%realisasi Des,Total Sales Q4,Realisasi Q4,PO Outstanding,Target Q1,Kebutuhan Kertas (ton) Q1,Est Biaya Kertas Q1,Est Bruto Omzet Q1,Jenis,Ukuran (cm),Gramatur (gsm),Supplier,,,,,,,,
+1,Al Hifz A5,SEA,FC,Key Product,"Rp  78,500","Rp  24,274",0,88,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,,5.46,"89,475,776","785,000,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+2,Al Hifz A5,SAA,FC,Key Product,"Rp  78,500","Rp  24,274","55,000","9,727","15,000","16,765","9,094",60.63%,"15,000","5,808","10,225",68.17%,"25,000",0,0,0.00%,"19,319",35.13%,874,"50,000",30.01,"492,116,768","4,317,500,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+3,Al Hifz A5,SDQ,FC,Key Product,"Rp  78,500","Rp  24,274",0,"3,542",,3155,181,0.00%,,0,954,0.00%,,0,0,0.00%,"1,135",#DIV/0!,18,,0.00,0,0,HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+4,Al Hifz A5,SKI,FC,Key Product,"Rp  78,500","Rp  23,631","8,230","6,171","2,517","9,360",951,37.78%,"3,196","3,170",136,4.26%,"2,517",,0,0.00%,"1,087",13.21%,0,,4.49,"73,638,564","646,055,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+5,Al Hifz A5 HC,MRM,FC,Key Product,"Rp  78,500","Rp  42,306","3,774","4,210","1,258",,0,0.00%,"1,258",,0,0.00%,"1,258",,0,0.00%,0,0.00%,0,,2.06,"33,768,158","296,259,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+6,Al Hifz A5 Jaket,MRM,FC,Key Product,"Rp  78,500","Rp  47,619","2,499","2,469",833,,0,0.00%,833,,0,0.00%,833,,0,0.00%,0,0.00%,260,,1.36,"22,359,996","196,171,500",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+7,Al Hifz A5 HC,SEA,FC,Key Product,"Rp  78,500","Rp  29,662","10,000","8,893",3333,1106,821,24.63%,3333,0,-5,-0.15%,3334,0,0,0.00%,816,8.16%,"1,049",,#REF!,#REF!,#REF!,HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+8,Al Hifz A5 HC,SDQ,FC,Key Product,"Rp  78,500","Rp  29,662","24,000","10,014",8000,828,"1,181",14.76%,8000,0,"2,595",32.44%,8000,0,0,0.00%,"3,776",15.73%,0,,13.09,"214,741,862","1,884,000,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+9,Al Hifz A5 HC,SKI,FC,Key Product,"Rp  99,000","Rp  28,589","7,629","7,444","2,333","1,680",370,15.86%,"2,963",,41,1.38%,"2,333",,0,0.00%,411,5.39%,276,,4.16,"68,261,070","755,271,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,70 x 86,50,CMI,,,,,,,,
+10,Al Hifz A4,SKI,FC,Tail Product,"Rp  148,500","Rp  55,591",0,3,0,,28,0.00%,0,,0,0.00%,0,,0,0.00%,28,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+11,Al Hifz A4,SAA,FC,,,,"4,000",79,"1,000",0,20,2.00%,"2,000",0,"2,343",117.15%,"1,000",0,0,0.00%,"2,363",59.08%,"9,000","18,000",,,,,,,,,,,,,,,
+12,Al Hifz A4 HC,MRM,FC,Tail Product,"Rp  148,500","Rp  77,129",936,76,312,,0,0.00%,312,,0,0.00%,312,,0,0.00%,0,0,0,"72,192,744",1.02,"16,749,865","138,996,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+13,Al Hifz A4 Jaket,MRM,FC,Tail Product,"Rp  148,500","Rp  100,786",105,516,35,,0,0.00%,35,,0,0.00%,35,,0,0.00%,0,0,0,"10,582,530",0.11,"1,878,991","15,592,500",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+14,Al Hifz A4 HC,SKI,FC,Tail Product,"Rp  148,500","Rp  65,770",0,366,0,,245,0.00%,0,,11,0.00%,0,,0,0.00%,256,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+15,Al Hifz A4 HC,SEA,FC,Tail Product,"Rp  148,500","Rp  63,702",0,10,,135,82,0.00%,,0,0,0.00%,,0,0,0.00%,82,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+16,Al Hifz A4 HC,SDQ,FC,Tail Product,"Rp  148,500","Rp  65,770","1,300",617,400,702,124,31.00%,400,0,665,166.25%,500,0,0,0.00%,789,1,136,"85,501,000",1.42,"23,263,702","193,050,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,77 x 86,50,CMI,,,,,,,,
+17,Al Hifz A5 Junior,SKI,FC,Key Product,"Rp  95,000","Rp  27,383","3,048","1,508",932,"1,000",294,31.55%,"1,184","2,000",74,6.25%,932,,0,0.00%,368,0,678,,1.66,"27,272,217","289,560,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+18,Al Hifz A5 Junior,SDQ,FC,Key Product,,,,685,,,0,,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,"3,330",,,,,,,,,,,,,,,,
+19,Al Hifz A5 Junior HC,SKI,FC,Key Product,"Rp  95,000","Rp  33,285","8,737","4,404","2,672","7,014","2,577",96.44%,"3,393","2,323",451,13.29%,"2,672",,0,0.00%,"3,028",0,0,,4.77,"78,174,985","830,015,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+20,Al Hifz A5 Junior HC,SDQ,FC,Key Product,"Rp  95,000","Rp  33,285","7,000","2,705",2000,6034,912,45.60%,2500,0,888,35.52%,2500,0,0,0.00%,"1,800",0,105,,3.82,"62,633,043","665,000,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,119 x 86,50,CMI,,,,,,,,
+21,Al Hifz Junior 5 Juz,SDQ,FC,Tail Product,"Rp  29,500","Rp  7,335","9,360","8,331",3060,664,117,3.82%,3060,115,51,1.67%,3240,0,0,0.00%,168,0,157,"68,655,600",,0,"276,120,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+22,Alhifz A4 per Juz,SKI,FC,Tail Product,"Rp  239,000","Rp  113,158","2,871","3,468",878,,232,26.42%,"1,115","1,369",22,1.97%,878,,0,0.00%,254,0,0,"324,876,618",3.13,"51,376,991","686,169,000",HVS Putih,61 x 86,50,,,,,,,,,
+23,Alhifz A5 per Juz,SKI,FC,Key Product,"Rp  139,000","Rp  64,867","6,902",652,"2,111","4,392","1,060",50.21%,"2,680","1,288",102,3.81%,"2,111",,0,0.00%,"1,162",0,"1,416",,3.77,"61,756,181","959,378,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+24,Alhifz A5 per Juz,SAA,FC,,,"Rp  64,867",0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,,0.00,0,0,HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+25,Al Hifz Per Juz A5,MRM,FC,Tail Product,"Rp  211,000","Rp  67,215","2,250","4,691",750,,0,0.00%,750,,0,0.00%,750,,0,0.00%,0,0,0,"151,233,750",1.23,"20,132,050","474,750,000",HVS Warna Creamy,61 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+26,Quba A5,SAA,FC,,"Rp  75,000","Rp  23,803","13,000","11,976","3,000",0,"1,882",62.73%,"3,000","8,884","1,081",36.03%,"7,000","1,598",0,0.00%,"2,963",22.79%,0,"15,000",7.09,"116,318,509","975,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+27,Quba A5,SEA,FC,Key Product,"Rp  75,000","Rp  23,803",0,341,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+28,Quba A5,SKI,FC,Key Product,"Rp  75,000","Rp  30,032",0,230,0,"2,200",0,0.00%,0,,0,0.00%,0,,0,0.00%,0,#DIV/0!,0,,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+29,Quba A5 HC,SDQ,FC,Key Product,"Rp  75,000","Rp  29,415","17,000","10,312",5500,14599,"2,566",46.65%,5500,0,"3,211",58.38%,6000,0,0,0.00%,"5,777",0,"5,000",,9.27,"152,108,819","1,275,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+30,Quba A5 HC,SEA,FC,Key Product,"Rp  75,000","Rp  29,415","10,000","14,998",3333,2402,535,16.05%,3333,0,-3,-0.09%,3334,0,0,0.00%,532,0,"2,652",,5.46,"89,475,776","750,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+31,Quba A5 HC,SKI,FC,Key Product,"Rp  75,000","Rp  28,610","10,404","2,070","3,182","4,000","3,957",124.36%,"4,040","5,000",387,9.58%,"3,182",,0,0.00%,"4,344",0,"15,000",,5.68,"93,090,597","780,300,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+32,Quba A5 HC HVS,SEA,2W,Tail Product,"Rp  41,000",,0,"1,009",,0,70,0.00%,,0,-10,0.00%,,0,0,0.00%,60,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,84 x 86,50,CMI,,,,,,,,
+33,Quba A4 HC,SKI,FC,Key Product,"Rp  143,000","Rp  63,130","4,319",562,"1,321","1,360","1,179",89.25%,"1,677","1,800",174,10.38%,"1,321",280,0,0.00%,"1,353",0,"5,480",,4.71,"77,289,175","617,617,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+34,Quba A4,SAA,FC,,"Rp  143,000","Rp  53,684","2,250","1,720","1,000",0,0,0.00%,250,434,247,98.80%,"1,000",0,0,0.00%,247,10.98%,"10,194",,2.46,"40,264,099","321,750,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+35,Quba A7 HC,MRM,FC,Tail Product,"Rp  84,000","Rp  16,705","3,777","1,512","1,259",,0,0.00%,"1,259",,0,0.00%,"1,259",,0,0.00%,0,0,"16,660","63,094,785",2.06,"33,795,001","317,268,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+36,Quba A7 Jaket,MRM,FC,Key Product,"Rp  84,000","Rp  23,140","8,229","1,606","2,743",,0,0.00%,"2,743",,0,0.00%,"2,743",,0,0.00%,0,0,"9,694",,4.49,"73,629,616","691,236,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+37,Quba A7,SKI,FC,Tail Product,"Rp  69,000","Rp  12,903","1,243",0,380,325,30,7.89%,483,,1,0.21%,380,,0,0.00%,31,0,"3,000","16,038,429",0.68,"11,121,839","85,767,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+38,Tikrar Tajwid A5,SAA,FC,,"Rp  99,000","Rp  28,696","1,400",934,1100,0,52,4.73%,200,0,305,152.50%,100,0,0,0.00%,357,25.50%,"7,369",,0.76,"12,526,609","138,600,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+39,Tikrar Tajwid A5 HC,SEA,FC,Key Product,"Rp  99,000","Rp  34,475","10,000","1,840",3333,70,238,7.14%,3333,75,0,0.00%,3334,0,0,0.00%,238,0,"4,622",,5.46,"89,475,776","990,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+40,Tikrar Tajwid A5 HC,SDQ,FC,Tail Product,"Rp  99,000","Rp  34,475",0,13,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,88 x 86,50,CMI,,,,,,,,
+41,Cordova A5,SAA,2W,,"Rp  55,000","Rp  24,349","7,000",0,"1,000",0,"2,000",200.00%,"5,000",0,350,7.00%,"1,000",0,0,0.00%,"2,350",33.57%,"15,000","15,000",3.82,"62,633,043","385,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+42,Cordova A5 HC,SEA,2W,Tail Product,"Rp  84,900","Rp  31,200",0,"1,146",,0,164,0.00%,,0,-4,0.00%,,0,0,0.00%,160,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+43,Cordova A5 HC,SDQ,2W,Tail Product,"Rp  84,900",,"3,120","4,174",1020,1320,437,42.84%,1020,472,464,45.49%,1080,40,0,0.00%,901,0,"3,480",0,1.70,"27,916,442","264,888,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+44,Cordova A5 Jaket,SEA,2W,Tail Product,"Rp  109,000","Rp  38,906",0,"1,882",,0,102,0.00%,,0,-2,0.00%,,0,0,0.00%,100,#DIV/0!,240,0,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+45,Cordova A6 Jaket,SEA,2W,Tail Product,"Rp  69,000","Rp  24,189",0,63,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,94 x 86,50,CMI,,,,,,,,
+46,Cordova A5 HVS HC,SEA,2W,Key Product,"Rp  69,000","Rp  22,140","10,000","2,968",3333,1764,"2,229",66.88%,3333,1476,-3,-0.09%,3334,36,0,0.00%,"2,226",0,"1,372",,5.46,"89,475,776","690,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+46,Tikrar A5,SAA,2W,,,,"1,500",31,500,0,0,0.00%,"1,000",0,0,0.00%,,0,0,0.00%,0,0,482,,0.82,"13,421,366",0,HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,97 x 86,50,CMI,,,,,,,,
+47,Cordova A5 HVS Jaket,SEA,2W,Tail Product,"Rp  43,500","Rp  32,613",0,64,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+48,Tikrar A5 HC,SDQ,2W,Key Product,"Rp  80,000",,"7,800","4,414",2550,347,34,1.33%,2550,360,819,32.12%,2700,0,0,0.00%,853,0,"1,980",,4.26,"69,791,105","624,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+49,Tikrar A5 HC,SEA,2W,Tail Product,"Rp  89,000","Rp  25,800",0,889,,50,85,0.00%,,0,100,0.00%,,0,0,0.00%,185,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,101 x 86,50,CMI,,,,,,,,
+49,Tikrar 7 in 1 A5 HC,SDQ,FC,Key Product,,,"19,900","2,179",5675,14018,"5,298",93.36%,6875,2076,"8,686",126.34%,7350,3900,0,0.00%,"13,984",1,"24,207",,10.86,"178,056,794",0,HVS Warna Creamy,,50,CMI,,,,,,,,
+50,Tikrar B6 HC,SDQ,2W,Key Product,"Rp  59,000",,"10,660","4,785",3485,62,304,8.72%,3485,0,"1,962",56.30%,3690,0,0,0.00%,"2,266",0,"2,270",,5.82,"95,381,177","628,940,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+51,Tikrar B6 HC,SEA,2W,Tail Product,"Rp  59,000","Rp  18,601",0,"2,485",,0,26,0.00%,,0,0,0.00%,,0,0,0.00%,26,#DIV/0!,212,0,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,104 x 86,50,CMI,,,,,,,,
+52,Tikrar B6 ,SAA,2W,,,,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,,0.00,0,0,HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,106 x 86,50,CMI,,,,,,,,
+53,Azalia A5 HC,SEA,FC,Tail Product,"Rp  99,000","Rp  37,494","10,000","1,489",3333,236,346,10.38%,3333,0,0,0.00%,3334,0,0,0.00%,346,0,0,"374,940,000",5.46,"89,475,776","990,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,115 x 86,50,CMI,,,,,,,,
+54,At-Tilawah A4 HC,SEA,2W,Tail Product,"Rp  99,000",Rp  0,"10,000","5,313",3333,756,380,11.40%,3333,53,68,2.04%,3334,6,0,0.00%,448,0,"1,245",0,10.91,"178,951,552","990,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+55,At-Tilawah A4 ,SAA,2W,,"Rp  99,000",,"1,000",230,500,0,0,0.00%,500,0,0,0.00%,,0,0,0.00%,0,0.00%,"2,000",,0.55,"8,947,578","99,000,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,124 x 86,50,CMI,,,,,,,,
+56,Al Jaami A4 HC,SDQ,2W,Tail Product,"Rp  92,000",,"1,170","1,227",350,101,421,120.29%,400,2846,386,96.50%,420,0,0,0.00%,807,1,328,0,0.64,"10,468,666","107,640,000",HVS Warna Creamy,,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+57,Fadhilah A4 HC HVS,SEA,2W,Tail Product,"Rp  65,000",Rp  0,0,"1,877",,752,487,0.00%,,48,-10,0.00%,,0,0,0.00%,477,#DIV/0!,632,0,0.00,,0,,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+58,Iqro,SDQ,2W,Tail Product,"Rp  99,000",,"6,600","9,520",2000,0,0,0.00%,2000,0,0,0.00%,2600,0,0,0.00%,0,0,0,0,3.60,"59,054,012","653,400,000",HVS Warna Creamy,125 x 86,50,CMI,,,,,,,,
+58,Iqro,SAA,2W,,"Rp  99,000",,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,126 x 86,50,CMI,,,,,,,,
+59,Syaamil Talaqi,SDQ,FC,Tail Product,"Rp  99,000",,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,132 x 86,50,CMI,,,,,,,,
+60,Syaamil Talaqi,SEA,FC,Tail Product,"Rp  99,000",Rp  0,0,136,,0,2,0.00%,,0,0,0.00%,,0,0,0.00%,2,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,132 x 86,50,CMI,,,,,,,,
+61,Syaamil Talaqi,SAA,FC,,"Rp  99,000","Rp  99,000",0,18,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,,0.00,0,0,HVS Warna Creamy,132 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+62,Mina A5 HC (New),SEA,2W,Tail Product,"Rp  62,000",Rp  0,"10,000","4,003",3333,420,470,14.10%,3333,72,-10,-0.30%,3334,0,0,0.00%,460,0,"1,218",0,5.46,"89,475,776","620,000,000",HVS Warna Creamy,139 x 86,50,CMI,,,,,,,,
+63,Al Waqf A5 HC,SDQ,2W,Key Product,"Rp  49,000",,"6,500","3,981",2000,3076,"1,223",61.15%,2000,396,"1,221",61.05%,2500,72,0,0.00%,"2,444",0,"1,610",,,,,,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,140 x 86,50,CMI,,,,,,,,
+63,Al Waqf A5,SAA,2W,,"Rp  49,000",,100,"3,744",,0,0,0.00%,,"1,920",67,0.00%,100,0,0,0.00%,67,67.00%,256,,0.05,"894,758","4,900,000",HVS Warna Creamy,200 x 86,50,CMI,,,,,,,,
+64,Juz Amma Tulis B5,SDQ,FC,Tail Product,"Rp  25,000",,"2,600",137,850,96,31,3.65%,850,8,18,2.12%,900,0,0,0.00%,49,0,0,0,,,,,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+65,Juz Amma Tulis B5,SEA,FC,Tail Product,"Rp  25,000",Rp  0,0,70,,0,0,0.00%,,0,114,0.00%,,0,0,0.00%,114,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,148 x 86,50,CMI,,,,,,,,
+66,Juz Amma Audible,MRM,FC,Tail Product,"Rp  28,900","Rp  4,952",822,"1,635",274,,0,0.00%,274,,0,0.00%,274,,0,0.00%,0,0,0,"4,070,544",0.45,"7,354,909","23,755,800",HVS Warna Creamy,168 x 86,50,CMI,,,,,,,,
+67,Juz Amma Tikrar For Kids - A5,SKI,FC,Tail Product,"Rp  30,000","Rp  3,991","1,717","1,912",525,,"1,341",255.43%,667,,970,145.43%,525,,0,0.00%,"2,311",1,0,"6,852,547",0.94,"15,362,991","51,510,000",HVS Warna Creamy,164 x 86,50,CMI,,,,,,,,
+68,Juz Amma Sains dan Interaktif,SKI,FC,Tail Product,"Rp  98,000","Rp  32,213",434,58,133,,73,54.89%,168,,7,4.17%,133,,0,0.00%,80,0,0,"13,980,442",0.24,"3,883,249","42,532,000",HVS Warna Creamy,166 x 86,50,CMI,,,,,,,,
+69,Bukhara A5 HC,MRM,FC,Key Product,"Rp  124,000","Rp  34,912","9,625","7,729","3,175",,0,0.00%,"3,225",,0,0.00%,"3,225",,0,0.00%,0,0,200,"336,028,000",5.25,"86,120,434","1,193,500,000",HVS Warna Creamy,170 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,150 x 86,50,CMI,,,,,,,,
+70,Bukhara A5 Jaket,MRM,FC,Key Product,"Rp  124,000","Rp  42,650","9,168","5,885","3,056",,0,0.00%,"3,056",,0,0.00%,"3,056",,0,0.00%,0,0,"6,588","391,015,200",5.00,"82,031,391","1,136,832,000",HVS Warna Creamy,151 x 86,50,CMI,,,,,,,,
+71,Bukhara A6 HC,MRM,FC,Key Product,"Rp  84,000","Rp  24,493","6,060","2,016","2,020",,0,0.00%,"2,020",,0,0.00%,"2,020",,0,0.00%,0,0,"10,000","148,427,580",3.31,"54,222,320","509,040,000",HVS Warna Creamy,152 x 86,50,CMI,,,,,,,,
+72,Bukhara A6 Jaket,MRM,FC,Key Product,"Rp  84,000","Rp  29,067","14,637","5,748","4,879",,0,0.00%,"4,879",,0,0.00%,"4,879",,0,0.00%,0,0,"1,343","425,453,679",7.99,"130,965,693","1,229,508,000",HVS Warna Creamy,153 x 86,50,CMI,,,,,,,,
+73,Bukhara A5 HC,SEA,FC,Tail Product,"Rp  99,000",Rp  0,0,120,,0,3,0.00%,,0,0,0.00%,,0,0,0.00%,3,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,154 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,155 x 86,50,CMI,,,,,,,,
+74,Bukhara A6 Jaket,SEA,FC,Tail Product,"Rp  74,900",Rp  0,0,44,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,156 x 86,50,CMI,,,,,,,,
+75,Haji Umrah A5,SAA,FC,,"Rp  99,000","Rp  28,455","1,850",1,"1,000",0,173,17.30%,,0,0,0.00%,850,0,0,0.00%,173,9.35%,"1,006",,1.01,"16,553,019","183,150,000",HVS Warna Creamy,156 x 86,50,CMI,,,,,,,,
+76,At Tartil B6,SAA,2W,,,,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+77,Tilawah A5 Ummi,SAA,2W,,,,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,,,,,,,,,,,,,,,,
+78,AS SYIFA A5 HC,SAA,FC,,,,"30,000",0,"15,000",0,0,0.00%,"15,000",0,0,0.00%,,0,0,0.00%,0,0.00%,0,,16.37,"268,427,328",0,HVS Warna Creamy,160 x 86,50,CMI,,,,,,,,
+79,Haji Umroh A5,SKI,FC,Tail Product,"Rp  99,000","Rp  28,455",0,163,0,,0,0.00%,0,,0,0.00%,0,,0,0.00%,0,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,160 x 86,50,CMI,,,,,,,,
+80,Haji Umroh A5 HC,SKI,FC,Tail Product,"Rp  99,000","Rp  33,983",173,357,53,,6,11.32%,67,,1,1.49%,53,,0,0.00%,7,0,0,"5,879,059",0.09,"1,547,931","17,127,000",HVS Warna Creamy,160 x 86,50,CMI,,,,,,,,
+81,Yasmina A6 Jaket,SEA,2W,Tail Product,"Rp  69,000",Rp  0,"10,000","4,625",3333,1232,400,12.00%,3333,462,170,5.10%,3334,0,0,0.00%,570,0,"1,540",0,5.46,"89,475,776","690,000,000",HVS Warna Creamy,160 x 86,50,CMI,,,,,,,,
+82,Buku Dzikir Pagi Petang,MRM,2W,Tail Product,"Rp  22,000","Rp  2,958","44,940","90,562","14,980",,0,0.00%,"14,980",,0,0.00%,"14,980",,0,0.00%,0,0,0,"132,932,520",24.52,"402,104,137","988,680,000",HVS Warna Creamy,161 x 86,50,CMI,,,,,,,,
+83,Buku Metode Jariyah,SDQ,FC,Tail Product,"Rp  49,000",,780,"2,777",255,0,5,1.96%,255,0,0,0.00%,270,0,0,0.00%,5,0,#N/A,0,0.43,"6,979,111","38,220,000",HVS Warna Creamy,162 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+84,Paket Buku Doa,MRM,2W,Tail Product,"Rp  89,000","Rp  27,926","5,130","3,115","1,710",,0,0.00%,"1,710",,0,0.00%,"1,710",,0,0.00%,0,0,"2,600","143,260,380",2.80,"45,901,073","456,570,000",HVS Warna Creamy,180 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+85,Buku Makharijul Huruf,SEA,FC,Tail Product,"Rp  32,500",Rp  0,0,"1,288",,0,3,0.00%,,0,0,0.00%,,0,0,0.00%,3,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,158 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,163 x 86,50,CMI,,,,,,,,
+86,Buku Shifatul Huruf,SEA,FC,Tail Product,"Rp  32,500",Rp  0,0,"1,531",,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,169 x 86,50,CMI,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,171 x 86,50,CMI,,,,,,,,
+87,Buku Tajwid Musawwar,SEA,FC,Key Product,"Rp  250,000",Rp  0,"1,875","1,467",625,874,0,0.00%,625,0,0,0.00%,625,157,0,0.00%,0,0,25,,1.02,"16,776,708","468,750,000",HVS Warna Creamy,172 x 86,50,CMI,,,,,,,,
+88,Ghawtsani A5 Import,SEA,FC,Tail Product,"Rp  115,000",Rp  0,0,"4,608",,0,0,0.00%,,0,120,0.00%,,0,0,0.00%,120,#DIV/0!,0,0,,,,,,,,,,,,,,,
+89,Talaqi Quranul Karim,SEA,FC,Tail Product,"Rp  35,000",Rp  0,0,"2,135",,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,,,,,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+90,NEW 24 NR LITE,SDI,FC,,"Rp  1,590,000","Rp  285,526",561,740,177,,76,42.94%,177,,75,42.37%,207,,36,,187,0,27,,0.31,,"891,990,000",,,,,,,,,,,,
+91,NEW MIM LITE,SDI,FC,,"Rp  1,795,000","Rp  349,599",347,11,109,,18,16.51%,109,,18,16.51%,129,,5,,41,0,0,,0.19,,"622,865,000",,,,,,,,,,,,
+92,BPII,SDI,FC,,"Rp  3,350,000","Rp  703,507",395,636,125,,51,40.80%,125,,48,38.40%,145,,40,,139,0,24,,0.22,,"1,323,250,000",,,,,,,,,,,,
+93,TEMANI,SDI,FC,,"Rp  399,000","Rp  103,151",603,643,191,,277,145.03%,191,,165,86.39%,221,,59,,501,1,263,,0.33,,"240,597,000",,,,,,,,,,,,
+94,64 STU,SDI,FC,,"Rp  2,795,000","Rp  467,546",585,183,185,,58,31.35%,185,,32,17.30%,215,,19,,109,0,0,,0.32,,"1,635,075,000",,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,,,,,,,,,,,,,,,
+95,SAINSQU,SDI,FC,,"Rp  3,810,000","Rp  676,150",184,0,58,,7,12.07%,58,,3,5.17%,68,,1,,11,0,0,,0.10,"1,646,354","701,040,000",HVS Warna Creamy,182 x 86,50,CMI,,,,,,,,
+96,STARS,SDI,FC,,"Rp  1,499,000","Rp  436,410",0,1,0,,1,0.00%,0,,2,0.00%,0,,,,3,#DIV/0!,0,,0.00,0,0,HVS Warna Creamy,183 x 86,50,CMI,,,,,,,,
+97,SERI ANAK SEHAT,SDI,FC,,"Rp  2,500,000","Rp  400,000",350,845,100,,28,28.00%,100,,31,31.00%,150,,16,,75,0,"1,760",,0.19,"3,131,652","875,000,000",HVS Warna Creamy,184 x 86,50,CMI,,,,,,,,
+98,MUTU,SDI,FC,,"Rp  2,500,000","Rp  400,000","1,162",0,0,,0,0.00%,581,,0,0.00%,581,,,,0,0,0,,0.63,"10,397,085","2,905,000,000",HVS Warna Creamy,185 x 86,50,CMI,,,,,,,,
+99,SERI BULLYING,SDI,FC,,"Rp  2,500,000","Rp  400,000",400,0,100,,0,0.00%,150,,0,0.00%,150,,,,0,0,0,,0.22,"3,579,031","1,000,000,000",HVS Warna Creamy,186 x 86,50,CMI,,,,,,,,
+100,MUMTASZ LITE,SDI,FC,,"Rp  2,500,000","Rp  400,000",186,78,62,,32,51.61%,62,,27,43.55%,62,,11,,70,0,8,,0.10,,"465,000,000",,,,,,,,,,,,
+101,Jurnal Ramadhan,SEA,2W,Tail Product,"Rp  49,000",,0,425,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,,0,,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,187 x 86,50,CMI,,,,,,,,
+,NPD,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,,0,,,,,,,,,,,,
+,,,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,#REF!,HVS Warna Creamy,192 x 86,50,CMI,,,,,,,,
+102,Mushaf A4 Transliterasi HC,SKI,FC,Key Product,"Rp  159,000",,"8,638",0,"2,642",,0,0.00%,"3,354",,0,0.00%,"2,642",,0,0.00%,0,0,"10,000",,4.71,"77,289,175","1,373,442,000",HVS Warna Creamy,193 x 86,50,CMI,,,,,,,,
+103,Lumee,MRM,FC,Key Product,"Rp  149,000","Rp  48,646","5,000",784,"1,000",,0,0.00%,"2,000",,0,0.00%,"2,000",,0,0.00%,0,0,"4,440",,2.73,"44,737,888","745,000,000",HVS Warna Creamy,194 x 86,50,CMI,,,,,,,,
+104,Buku 7 Surat dan Doa Istimewa,SKI,2W,Tail Product,"Rp  19,000","Rp  7,347","4,500",756,"1,500",,"1,430",95.33%,"1,500",61,302,20.13%,"1,500",,0,0.00%,"1,732",0,592,"33,061,500",2.46,"40,264,099","85,500,000",HVS Warna Creamy,195 x 86,50,CMI,,,,,,,,
+105,Resep JSR (Lite),SEA,FC,Key Product,"Rp  53,000",,"18,000","11,577",6000,0,"2,090",34.83%,6000,0,0,0.00%,6000,0,0,0.00%,"2,090",0,0,,9.82,"161,056,397","954,000,000",HVS Warna Creamy,196 x 86,50,CMI,,,,,,,,
+106,Buku 114 Menu Sehat JSR,SEA,FC,Key Product,"Rp  54,000",,"27,000","4,816",9000,0,"1,090",12.11%,9000,0,0,0.00%,9000,0,0,0.00%,"1,090",0,0,,14.73,"241,584,595","1,458,000,000",HVS Warna Creamy,197 x 86,50,CMI,,,,,,,,
+107,Yasmina Maju Mandiri,SEA,2W,Tail Product,"Rp  31,800",,"3,000",597,1000,302,792,79.20%,1000,0,0,0.00%,1000,237,0,0.00%,792,0,"1,323",0,1.64,"26,842,733",#REF!,HVS Warna Creamy,209 x 86,50,CMI,,,,,,,,
+108,Buku Doa Family Series,SEA,2W,Tail Product,"Rp  36,000",Rp  0,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,,,,,,,,,,,,,,,
+109,Qertooz (Mushaf),SEA,,Tail Product,,,"3,000",0,1000,0,0,0.00%,1000,0,0,0.00%,1000,0,0,0.00%,0,0,0,0,,,,,,,,,,,,,,,
+,"Project Khusus, POD, Pull System",,,,,,,,,,,0.00%,,,,,,,,,0,#DIV/0!,,,0.00,0,0,HVS Warna Creamy,210 x 86,50,CMI,,,,,,,,
+110,Republik Fiksi (doa Kelapangan Rizki),SEA,,Tail Product,,,"3,852",#N/A,1000,0,0,0.00%,1852,0,0,0.00%,1000,0,0,0.00%,0,0,#N/A,0,2.10,"34,466,069",0,HVS Warna Creamy,211 x 86,50,CMI,,,,,,,,
+111,Republik Fiksi (doa suami istri),SEA,,Tail Product,,,0,#N/A,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,#N/A,0,0.00,0,0,HVS Warna Creamy,212 x 86,50,CMI,,,,,,,,
+112,Qertooz (Buku Doa Haji Umroh),SEA,,Tail Product,,,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,0,0,HVS Warna Creamy,214 x 86,50,CMI,,,,,,,,
+113,Quran Murah (Bilqis),SEA,,Tail Product,"Rp  19,582",,"3,000",0,1000,0,0,0.00%,1000,0,0,0.00%,1000,0,0,0.00%,0,0,0,0,1.64,"26,842,733","58,746,000",HVS Warna Creamy,216 x 86,50,CMI,,,,,,,,
+114,Souvenirid (Mina A7),SEA,,Tail Product,,,"4,579",#N/A,1500,0,0,0.00%,1579,0,0,0.00%,1500,0,0,0.00%,0,0,#N/A,0,2.50,,0,,,,,,,,,,,,
+115,TB Ibadah (PoD Mina A6 Jaket),SEA,,Tail Product,,,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,,0,,,,,,,,,,,,
+116,Mina A7 Kinanti SC,SEA,,Tail Product,,,"6,000",21,2000,0,0,0.00%,2000,0,0,0.00%,2000,0,0,0.00%,0,0,"4,141",0,3.27,,0,,,,,,,,,,,,
+117,NPD A (7 Surah 7 Shalat),SEA,FC,Tail Product,"Rp  50,000",,0,0,,0,0,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,0,0,0.00,,0,,,,,,,,,,,,
+,Mina A7 Jaket (New),SEA,2W,Tail Product,,,"10,000","9,567",3333,1290,"1,143",34.29%,3333,4902,0,0.00%,3334,1935,0,0.00%,"1,143",0,"4,133",0,5.46,,0,,,,,,,,,,,,
+,Bukhara B5,SAA,FC,,,,"7,500",,,,,0.00%,"5,000",0,0,0.00%,"2,500",0,0,0.00%,0,0,#N/A,,4.09,,0,,,,,,,,,,,,
+,Al Ummah A5,SAA,2W,,,,"5,000",,,,,0.00%,,0,0,0.00%,5000,0,0,0.00%,0,0.00%,#N/A,,2.73,,0,,,,,,,,,,,,
+,Buku Doa Miftah Farid Reguler,SEA,2W,Key Product,,,,#N/A,,0,,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,#N/A,,0.00,,0,,,,,,,,,,,,
+,Syaamil Bukhara A5,SAA,FC,,,,,,,,,0.00%,,0,0,0.00%,,0,0,0.00%,0,#DIV/0!,#N/A,"10,000",0.00,,0,,,,,,,,,,,,
+,Herbal For Healing,SEA,FC,Key Product,,,"4,500",0,1500,0,0,0.00%,1500,0,0,0.00%,1500,0,0,0.00%,0,0,0,,,,,,,,,,,,,,,
+,DR Herbalnya Apa?,SEA,FC,Key Product,,,"9,000","2,715",3000,0,0,0.00%,3000,2055,0,0.00%,3000,0,0,0.00%,0,0,"2,285",,,,,,,,,,,,,,,,
+,Herbal Healing For Women,SEA,FC,Key Product,,,"27,000","5,458",9000,0,57,0.63%,9000,0,0,0.00%,9000,0,0,0.00%,57,0,692,,,,,,,,,,,,,,,
+,DokCay (Tubuhmu Obat Sakitmu),SEA,FC,Tail Product,,,"9,000","15,734",3000,5136,"7,520",250.67%,3000,0,0,0.00%,3000,0,0,0.00%,"7,520",1,"17,499",0,,,,,,,,,,,,,,,
+,B Store (NPD),SEA,FC,Tail Product,,,"9,000",0,3000,0,0,0.00%,3000,0,0,0.00%,3000,0,0,0.00%,0,0,0,0,,,,,,,,,,,,,,,
+,Menara Ilmu (NPD),SEA,FC,Tail Product,,,900,0,300,0,0,0.00%,300,0,0,0.00%,300,0,0,0.00%,0,0,0,0,,,,,,,,,,,,,,,
+,Ruang Baca (dr fendi),SEA,FC,Tail Product,,,"9,000",0,3000,0,0,0.00%,3000,0,0,0.00%,3000,0,0,0.00%,0,0,0,0,,,,,,,,,,,,,,,
+,Ruang Baca (unboxing quran),SEA,FC,Tail Product,,,"6,000",0,,0,0,0.00%,3000,0,0,0.00%,3000,0,0,0.00%,0,0,0,0,,,,,,,,,,,,,,,
+,Al Hifz A5,SMA,FC,,"Rp  78,500","Rp  24,274",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Al Hifz A5 HC,SMA,FC,,"Rp  78,500","Rp  29,662",,,,,0,0.00%,,,"1,187",0.00%,,,,,"1,187",,,,,,,,,,,,,,,,,,
+,Al Hifz Hafalan A4 HC,SMA,FC,,"Rp  148,500","Rp  63,702",,,,,0,0.00%,,,41,0.00%,,,,,41,,,,,,,,,,,,,,,,,,
+,Quba A5,SMA,FC,,"Rp  75,000","Rp  23,803",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Quba A5 HC,SMA,FC,,"Rp  75,000","Rp  29,415",,,,,0,0.00%,,,"2,050",0.00%,,,,,"2,050",,,,,,,,,,,,,,,,,,
+,Quba A5 HC HVS,SMA,FC,,"Rp  41,000",,,,,,0,0.00%,,,79,0.00%,,,,,79,,,,,,,,,,,,,,,,,,
+,Tikrar Tajwid A5,SMA,FC,,"Rp  99,000",,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Tikrar Tajwid A5 HC,SMA,FC,,"Rp  99,000","Rp  34,475",,,,,0,0.00%,,,469,0.00%,,,,,469,,,,,,,,,,,,,,,,,,
+,(New)Cordova Tilawah Terjemah A5 HC,SMA,2W,,"Rp  84,900","Rp  31,200",,,,,0,0.00%,,,204,0.00%,,,,,204,,,,,,,,,,,,,,,,,,
+,Cordova A5 Jaket,SMA,2W,,"Rp  109,000","Rp  38,906",,,,,0,0.00%,,,175,0.00%,,,,,175,,,,,,,,,,,,,,,,,,
+,Cordova A6 Jaket,SMA,2W,,"Rp  69,000","Rp  24,189",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Cordova A5 HC HVS,SMA,2W,,"Rp  69,000","Rp  22,140",,,,,0,0.00%,,,"2,412",0.00%,,,,,"2,412",,,,,,,,,,,,,,,,,,
+,Cordova A5 HVS Jaket,SMA,2W,,"Rp  43,500","Rp  32,613",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,TIkrar Hafalan A5 HC,SMA,2W,,"Rp  89,000","Rp  25,800",,,,,0,0.00%,,,79,0.00%,,,,,79,,,,,,,,,,,,,,,,,,
+,TIkrar Hafalan B6 HC,SMA,2W,,"Rp  59,000","Rp  18,601",,,,,0,0.00%,,,121,0.00%,,,,,121,,,,,,,,,,,,,,,,,,
+,Azalia A5 HC,SMA,FC,,"Rp  99,000","Rp  37,494",,,,,0,0.00%,,,517,0.00%,,,,,517,,,,,,,,,,,,,,,,,,
+,At Tilawah A4 HC,SMA,2W,,"Rp  99,000","Rp  44,195",,,,,0,0.00%,,,508,0.00%,,,,,508,,,,,,,,,,,,,,,,,,
+,Fadhilah A4 HC,SMA,2W,,"Rp  65,000","Rp  54,897",,,,,0,0.00%,,,242,0.00%,,,,,242,,,,,,,,,,,,,,,,,,
+,Talaqi A5 HC,SMA,FC,,"Rp  99,000","Rp  36,928",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,(New) Mina Tilawah A5 HC,SMA,2W,,"Rp  62,000","Rp  29,010",,,,,0,0.00%,,,794,0.00%,,,,,794,,,,,,,,,,,,,,,,,,
+,Juz Amma Mushaf Tulis B5,SMA,,,"Rp  25,000","Rp  6,909",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Bukhara A5 HC,SMA,FC,,"Rp  99,000","Rp  34,308",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Bukhara A6 Jaket,SMA,FC,,"Rp  74,900","Rp  25,480",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Yasmina A6 Jaket,SMA,FC,,"Rp  69,000","Rp  17,266",,,,,0,0.00%,,,248,0.00%,,,,,248,,,,,,,,,,,,,,,,,,
+,Makharijul Huruf,SMA,,,"Rp  32,500","Rp  15,377",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Shifatul Huruf,SMA,,,"Rp  32,500","Rp  15,377",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Tajwid Bergambar Al-Musawwar Indonesia,SMA,,,"Rp  250,000","Rp  139,873",,,,,0,0.00%,,,260,0.00%,,,,,260,,,,,,,,,,,,,,,,,,
+,Tajwid Bergambar Al-Musawwar Malaysia,SMA,,,"Rp  115,000","Rp  59,985",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Ghawtsani A5 Import,SMA,,,"Rp  35,000","Rp  10,792",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Rasm Ustmani Ghwtsani A5 (Asli Import),SMA,,,"Rp  49,000","Rp  13,114",,,,,0,0.00%,,,112,0.00%,,,,,112,,,,,,,,,,,,,,,,,,
+,Jurnal Ramadhan,SMA,,,"Rp  53,000","Rp  41,536",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,200 Resep (Lite),SMA,,,"Rp  54,000","Rp  37,354",,,,,0,0.00%,,,800,0.00%,,,,,800,,,,,,,,,,,,,,,,,,
+,114 Menu Sehat JSR,SMA,FC,,"Rp  31,800","Rp  25,945",,,,,0,0.00%,,,820,0.00%,,,,,820,,,,,,,,,,,,,,,,,,
+,Yasmina A6 Maju Mandiri,SMA,,,"Rp  36,000","Rp  28,090",,,,,0,0.00%,,,558,0.00%,,,,,558,,,,,,,,,,,,,,,,,,
+,Paket Doa Family Series,SMA,,,"Rp  29,650","Rp  26,640",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Al Hifz A6 Jaket Pustaka Darul Quran,SMA,2W,,,,,,,,0,0.00%,,,"1,048",0.00%,,,,,"1,048",,,,,,,,,,,,,,,,,,
+,Quran Wakaf Cordova,SMA,,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Quran Wakaf Mina,SMA,,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Pustaka Darul Arafah (dr Tirta),SMA,FC,,,"Rp  28,640",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Jendela Aksara Store (Nafida),SMA,FC,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Jendela Aksara Store (NPD),SMA,,,"Rp  19,582","Rp  15,087",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Quran Murah (Bilqis),SMA,2W,,,"Rp  15,263",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Souvenir.id (Mina A.7),SMA,,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,TB Ibadah (PoD Mina A.6 Jaket),SMA,2W,,,"Rp  9,797",,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Kinanti (Mina A.7  Soft Cover),SMA,,,"Rp  50,000",,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,NPD A (7 Surah 7 Shalat),SMA,,,"Rp  50,000",,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Mitos Sesat Makanan Sehat - dr. Fendy,SMA,,,,,,,,,0,0.00%,,,2,0.00%,,,,,2,,,,,,,,,,,,,,,,,,
+,Doa Kesembuhan & Ketenangan,SMA,,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Doa Suami untuk Perlindungan,SMA,,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Doa Istri untuk Perlindungan,SMA,,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,"Dokter, Herbalnya Apa? Jilid 1",SMA,,,,,,,,,0,0.00%,,,"2,055",0.00%,,,,,"2,055",,,,,,,,,,,,,,,,,,
+,Herbal Healing for Woman,SMA,,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,Tubuhmu Obat Sakitmu - dr. Cahyono,SMA,,,,,,,,,0,0.00%,,,"3,676",0.00%,,,,,"3,676",,,,,,,,,,,,,,,,,,
+,Mina A7 Jaket,SMA,,,,,,,,,0,0.00%,,,665,0.00%,,,,,665,,,,,,,,,,,,,,,,,,
+,Al Quran Wakaf Al Amal A5 SC,SMA,,,,,,,,,0,0.00%,,,0,0.00%,,,,,0,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,Total,,,,,"347,128","129,600","28,460","39,100","16,765","13,221",33.81%,"46,950","17,046","14,618",5,"43,550","1,598",0,0,"27,839",21.48%,#N/A,,70,"1,032,103,076","6,424,900,000",,,,,,,,,0,,,0
+</script>
+
+<script>
+const fmtNum = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+const fmt1 = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtRp = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += c;
+      }
+    } else {
+      if (c === '"') {
+        inQuotes = true;
+      } else if (c === ",") {
+        row.push(field);
+        field = "";
+      } else if (c === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else if (c === "\r") {
+        if (text[i + 1] === "\n") continue;
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else {
+        field += c;
+      }
+    }
+  }
+
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function toNum(v) {
+  if (v === null || v === undefined) return 0;
+  let s = String(v).trim();
+  if (!s || /^#/.test(s) || s === "-") return 0;
+  if (s.includes("%")) s = s.replace("%", "");
+  s = s.replace(/Rp/gi, "").replace(/\s+/g, "").replace(/,/g, "");
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function short(s, n = 34) {
+  s = String(s || "");
+  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+}
+
+function width(v, max) {
+  if (!max || max <= 0) return 0;
+  return Math.max(0, Math.min(100, (v / max) * 100));
+}
+
+function progressBar(value, max, extra = "") {
+  let pct = 0;
+  if (max > 0) pct = (value / max) * 100;
+  else if (value > 0) pct = 100;
+
+  const shown = Math.max(0, Math.min(9999, pct));
+  const w = Math.max(0, Math.min(100, pct));
+  const cls = pct <= 0 ? "gray" : pct >= 75 ? "green" : pct >= 40 ? "orange" : "red";
+
+  return `
+    <div class="progress ${extra}">
+      <div class="progress-fill ${cls}" style="width:${w}%"></div>
+      <span>${fmt1.format(shown)}%</span>
+    </div>
+  `;
+}
+
+function stockStatus(stock, demand) {
+  if (stock <= 0) return { name: "Kosong", cls: "red", score: 4 };
+  if (demand <= 0) return { name: "Tanpa Demand", cls: "gray", score: 1 };
+
+  const ratio = stock / demand;
+  if (ratio < 0.25) return { name: "Kritis", cls: "red", score: 3 };
+  if (ratio < 0.75) return { name: "Berisiko", cls: "orange", score: 2 };
+  return { name: "Aman", cls: "green", score: 1 };
+}
+
+function buildRow(r) {
+  const item = (r[1] || "").trim();
+  const entitas = (r[2] || "").trim() || "Lainnya";
+  const cetakan = (r[3] || "").trim();
+  const tipe = (r[4] || "").trim() || "Lainnya";
+
+  const harga = toNum(r[5]);
+  const hpp = toNum(r[6]);
+  const demandQ4 = toNum(r[7]);
+  const stock = toNum(r[8]);
+
+  const demandOkt = toNum(r[9]);
+  const supplyOkt = toNum(r[10]);
+  const actualOkt = toNum(r[11]);
+
+  const demandNov = toNum(r[13]);
+  const supplyNov = toNum(r[14]);
+  const actualNov = toNum(r[15]);
+
+  const demandDes = toNum(r[17]);
+  const supplyDes = toNum(r[18]);
+  const actualDes = toNum(r[19]);
+
+  const totalSalesCol = toNum(r[21]);
+  const poOutstanding = toNum(r[23]);
+  const supplier = (r[31] || "").trim() || "Lainnya";
+
+  const monthlyDemand = demandOkt + demandNov + demandDes;
+  const monthlySupply = supplyOkt + supplyNov + supplyDes;
+  const monthlyActual = actualOkt + actualNov + actualDes;
+
+  const totalDemand = demandQ4 > 0 ? demandQ4 : monthlyDemand;
+  const totalActual = totalSalesCol > 0 ? totalSalesCol : monthlyActual;
+  const salesNominal = totalActual * harga;
+
+  const progressPenjualan = totalDemand > 0 ? (totalActual / totalDemand * 100) : (totalActual > 0 ? 100 : 0);
+  const progressSupply = totalDemand > 0 ? (monthlySupply / totalDemand * 100) : (monthlySupply > 0 ? 100 : 0);
+
+  const projectType =
+    cetakan === "FC" ? "Reguler (FC)" :
+    cetakan === "2W" ? "Custom/2W" :
+    item.includes("Project") ? "Project" : "Lainnya";
+
+  const stockStatusValue = stockStatus(stock, totalDemand);
+
+  return {
+    item,
+    entitas,
+    cetakan,
+    tipe,
+    projectType,
+    supplier,
+    harga,
+    hpp,
+    demandQ4,
+    stock,
+    demandOkt,
+    supplyOkt,
+    actualOkt,
+    demandNov,
+    supplyNov,
+    actualNov,
+    demandDes,
+    supplyDes,
+    actualDes,
+    monthlyDemand,
+    monthlySupply,
+    monthlyActual,
+    totalDemand,
+    totalActual,
+    salesNominal,
+    poOutstanding,
+    progressPenjualan,
+    progressSupply,
+    stockStatus: stockStatusValue,
+    stockSeverity: stockStatusValue.score
+  };
+}
+
+const csvText = document.getElementById("csvData").textContent.trim();
+const parsedRows = parseCSV(csvText);
+
+const rows = parsedRows
+  .slice(1)
+  .filter((r) => {
+    const item = (r[1] || "").trim();
+    const no = (r[0] || "").trim();
+    if (!item && !no) return false;
+
+    const lower = item.toLowerCase();
+    if (lower === "total" || lower === "npd") return false;
+    if (item.includes("Project Khusus") || item.includes("Pull System")) return false;
+    return true;
+  })
+  .map(buildRow);
+
+let state = {
+  search: "",
+  entitas: "all",
+  tipe: "all",
+  cetakan: "all",
+  projectType: "all",
+  supplier: "all"
+};
+
+function uniqueValues(key) {
+  const s = new Set();
+  rows.forEach((r) => {
+    const v = r[key];
+    if (v) s.add(v);
+  });
+  return [...s].sort();
+}
+
+function fillSelect(id, values) {
+  const sel = document.getElementById(id);
+  const current = sel.value || "all";
+  sel.innerHTML = `<option value="all">Semua</option>` + values.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+  sel.value = values.includes(current) ? current : "all";
+}
+
+function populateFilters() {
+  fillSelect("fEntitas", uniqueValues("entitas"));
+  fillSelect("fTipe", uniqueValues("tipe"));
+  fillSelect("fCetakan", uniqueValues("cetakan"));
+  fillSelect("fProject", uniqueValues("projectType"));
+  fillSelect("fSupplier", uniqueValues("supplier"));
+}
+
+function getFiltered() {
+  return rows.filter((r) => {
+    if (state.entitas !== "all" && r.entitas !== state.entitas) return false;
+    if (state.tipe !== "all" && r.tipe !== state.tipe) return false;
+    if (state.cetakan !== "all" && r.cetakan !== state.cetakan) return false;
+    if (state.projectType !== "all" && r.projectType !== state.projectType) return false;
+    if (state.supplier !== "all" && r.supplier !== state.supplier) return false;
+
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      const text = [r.item, r.entitas, r.supplier, r.projectType, r.cetakan].join(" ").toLowerCase();
+      if (!text.includes(q)) return false;
+    }
+
+    return true;
+  });
+}
+
+function sum(arr, key) {
+  return arr.reduce((a, r) => a + (Number(r[key]) || 0), 0);
+}
+
+function topBy(arr, n, key) {
+  return [...arr].sort((a, b) => (Number(b[key]) || 0) - (Number(a[key]) || 0)).slice(0, n);
+}
+
+function kpi(label, value, sub = "", cls = "blue") {
+  return `
+    <div class="kpi-card ${cls}">
+      <div class="kpi-label">${label}</div>
+      <div class="kpi-value">${value}</div>
+      <div class="kpi-sub">${sub}</div>
+    </div>
+  `;
+}
+
+function miniKPI(label, value) {
+  return `
+    <div class="mini-kpi">
+      <div class="label">${label}</div>
+      <div class="value">${value}</div>
+    </div>
+  `;
+}
+
+function renderKPIs(rs) {
+  const stock = sum(rs, "stock");
+  const demand = sum(rs, "totalDemand");
+  const actual = sum(rs, "totalActual");
+  const nominal = sum(rs, "salesNominal");
+  const po = sum(rs, "poOutstanding");
+  const supply = sum(rs, "monthlySupply");
+
+  const realisasi = demand > 0 ? (actual / demand * 100) : 0;
+  const coverage = demand > 0 ? (supply / demand * 100) : 0;
+
+  document.getElementById("kpis").innerHTML =
+    kpi("Stock On Hand", fmtNum.format(stock), `${rs.length} baris data`, "green") +
+    kpi("Demand Q4", fmtNum.format(demand), "unit", "blue") +
+    kpi("Actual Sales Q4", fmtNum.format(actual), "unit", "purple") +
+    kpi("Sales Nominal Q4", fmtRp.format(nominal), "Harga jual x actual", "blue") +
+    kpi("PO Outstanding", fmtNum.format(po), "unit", "orange") +
+    kpi("Realisasi Q4", fmt1.format(realisasi) + "%", `Supply: ${fmt1.format(coverage)}%`, "green");
+}
+
+function renderStockList(rs) {
+  const el = document.getElementById("stockList");
+  const data = [...rs]
+    .sort((a, b) => Math.max(b.totalDemand, b.stock) - Math.max(a.totalDemand, a.stock))
+    .slice(0, 10);
+
+  if (!data.length) {
+    el.innerHTML = '<div class="empty">Tidak ada data.</div>';
+    return;
+  }
+
+  const max = Math.max(...data.map((r) => Math.max(r.stock, r.totalDemand, 1)));
+
+  el.innerHTML = data.map((r) => `
+    <div class="bar-row">
+      <div class="bar-label" title="${escapeHtml(r.item + " - " + r.entitas)}">${escapeHtml(short(r.item + " (" + r.entitas + ")"))}</div>
+      <div class="bar-group">
+        <div class="bar"><div class="bar-fill green" style="width:${width(r.stock, max)}%"></div></div>
+        <div class="bar"><div class="bar-fill blue" style="width:${width(r.totalDemand, max)}%"></div></div>
+      </div>
+      <div class="bar-value">${fmtNum.format(r.stock)} / ${fmtNum.format(r.totalDemand)}</div>
+    </div>
+  `).join("");
+}
+
+function renderSales(rs) {
+  const okt = sum(rs, "actualOkt");
+  const nov = sum(rs, "actualNov");
+  const des = sum(rs, "actualDes");
+  const maxM = Math.max(okt, nov, des, 1);
+
+  document.getElementById("salesMonthly").innerHTML = [
+    ["Okt", okt, "green"],
+    ["Nov", nov, "blue"],
+    ["Des", des, "purple"]
+  ].map(([label, value, cls]) => `
+    <div class="mini-kpi">
+      <div class="label">${label}</div>
+      <div class="value">${fmtNum.format(value)}</div>
+      <div class="bar"><div class="bar-fill ${cls}" style="width:${width(value, maxM)}%"></div></div>
+    </div>
+  `).join("");
+
+  const el = document.getElementById("salesList");
+  const data = topBy(rs, 10, "totalActual");
+
+  if (!data.length) {
+    el.innerHTML = '<div class="empty">Tidak ada data.</div>';
+    return;
+  }
+
+  const max = Math.max(...data.map((r) => r.totalActual), 1);
+
+  el.innerHTML = data.map((r) => `
+    <div class="bar-row">
+      <div class="bar-label" title="${escapeHtml(r.item + " - " + r.entitas)}">${escapeHtml(short(r.item + " (" + r.entitas + ")"))}</div>
+      <div class="bar"><div class="bar-fill purple" style="width:${width(r.totalActual, max)}%"></div></div>
+      <div class="bar-value">
+        <div>${fmtNum.format(r.totalActual)} unit</div>
+        <div class="small">${fmtRp.format(r.salesNominal)}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderPO(rs) {
+  const demand = sum(rs, "totalDemand");
+  const supply = sum(rs, "monthlySupply");
+  const actual = sum(rs, "totalActual");
+  const po = sum(rs, "poOutstanding");
+
+  const coverage = demand > 0 ? (supply / demand * 100) : 0;
+  const realisasi = demand > 0 ? (actual / demand * 100) : 0;
+
+  document.getElementById("poSummary").innerHTML =
+    miniKPI("PO Outstanding", fmtNum.format(po)) +
+    miniKPI("Supply / Demand", fmt1.format(coverage) + "%") +
+    miniKPI("Realisasi", fmt1.format(realisasi) + "%");
+
+  const el = document.getElementById("poList");
+  const data = topBy(rs, 10, "poOutstanding").filter((r) => r.poOutstanding > 0);
+
+  if (!data.length) {
+    el.innerHTML = '<div class="empty">Tidak ada PO outstanding pada filter ini.</div>';
+    return;
+  }
+
+  const max = Math.max(...data.map((r) => r.poOutstanding), 1);
+
+  el.innerHTML = data.map((r) => `
+    <div class="bar-row">
+      <div class="bar-label" title="${escapeHtml(r.item + " - " + r.entitas)}">${escapeHtml(short(r.item + " (" + r.entitas + ")"))}</div>
+      <div class="bar"><div class="bar-fill orange" style="width:${width(r.poOutstanding, max)}%"></div></div>
+      <div class="bar-value">
+        <div>${fmtNum.format(r.poOutstanding)} PO</div>
+        <div class="small">Selisih demand-actual: ${fmtNum.format(Math.max(0, r.totalDemand - r.totalActual))}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderProgress(rs) {
+  const el = document.getElementById("progressList");
+  const data = [...rs]
+    .sort((a, b) => Math.max(b.totalDemand, b.totalActual) - Math.max(a.totalDemand, a.totalActual))
+    .slice(0, 12);
+
+  if (!data.length) {
+    el.innerHTML = '<div class="empty">Tidak ada data.</div>';
+    return;
+  }
+
+  el.innerHTML = data.map((r) => `
+    <div class="bar-row">
+      <div class="bar-label" title="${escapeHtml(r.item + " - " + r.projectType)}">${escapeHtml(short(r.item + " (" + r.projectType + ")"))}</div>
+      <div class="progress-stack">
+        ${progressBar(r.totalActual, r.totalDemand)}
+        ${progressBar(r.monthlySupply, r.totalDemand, "small")}
+      </div>
+      <div class="bar-value">
+        <div>${fmtNum.format(r.totalActual)} / ${fmtNum.format(r.totalDemand)}</div>
+        <div class="small">${fmt1.format(r.progressPenjualan)}% penjualan</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderTable(rs) {
+  const tbody = document.querySelector("#detailTable tbody");
+  const data = [...rs]
+    .sort((a, b) => b.totalDemand - a.totalDemand)
+    .slice(0, 200);
+
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="11" class="empty">Tidak ada data.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map((r) => `
+    <tr>
+      <td title="${escapeHtml(r.item)}">${escapeHtml(short(r.item, 36))}</td>
+      <td>${escapeHtml(r.entitas)}</td>
+      <td>${escapeHtml(r.projectType)}</td>
+      <td>${fmtNum.format(r.stock)}</td>
+      <td>${fmtNum.format(r.totalDemand)}</td>
+      <td><span class="badge ${r.stockStatus.cls}">${escapeHtml(r.stockStatus.name)}</span></td>
+      <td>${fmtNum.format(r.totalActual)}</td>
+      <td>${fmtRp.format(r.salesNominal)}</td>
+      <td>${fmtNum.format(r.poOutstanding)}</td>
+      <td>${progressBar(r.totalActual, r.totalDemand, "table-progress")}</td>
+      <td>${progressBar(r.monthlySupply, r.totalDemand, "table-progress")}</td>
+    </tr>
+  `).join("");
+}
+
+function refresh() {
+  const rs = getFiltered();
+  renderKPIs(rs);
+  renderStockList(rs);
+  renderSales(rs);
+  renderPO(rs);
+  renderProgress(rs);
+  renderTable(rs);
+}
+
+const idMap = {
+  fEntitas: "entitas",
+  fTipe: "tipe",
+  fCetakan: "cetakan",
+  fProject: "projectType",
+  fSupplier: "supplier"
+};
+
+Object.keys(idMap).forEach((id) => {
+  document.getElementById(id).addEventListener("change", (e) => {
+    state[idMap[id]] = e.target.value;
+    refresh();
+  });
+});
+
+document.getElementById("search").addEventListener("input", (e) => {
+  state.search = e.target.value;
+  refresh();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state = {
+    search: "",
+    entitas: "all",
+    tipe: "all",
+    cetakan: "all",
+    projectType: "all",
+    supplier: "all"
+  };
+  document.getElementById("search").value = "";
+  Object.keys(idMap).forEach((id) => {
+    document.getElementById(id).value = "all";
+  });
+  refresh();
+});
+
+populateFilters();
+refresh();
+</script>
+</body>
+</html>
