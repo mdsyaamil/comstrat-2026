@@ -1,11 +1,4 @@
-⚠️ ALERT : Status Kelengkapan PO Number & PO Approval (Komersil vs SMI),,,,,,,,,,,,,,,,,,,,,,,,Last Edit : 15 Dec 2026 09:46:19,,,,,,,,,,,,
-Jumlah Item,Keterangan,,,,,,,,,,,,,,,,,,,,,,,Last Edit By : supplyplansygma@gmail.com (SAA - AB2),,,,,,,,,,,,
-1,TOP URGENT,,,,,,,Belum ada progres PO. PO Number dan Approval (Komersial & SMI) masih kosong.,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-1,URGENT,,,,,,,"Receipt Komersial sudah diproses, tetapi PO Number/Approval SMI belum tersedia -> Segera lengkapi PO SMI.",,,,,,,,,,,,,,,,,,,,,,,,,,,,
-9,WARNING,,,,,,,PO masih dalam proses. Sebagian PO Number/Approval (Komersial & SMI) masih belum lengkap.,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-173,OK,,,,,,,PO Number dan Approval (Komersial & SMI) sudah lengkap.,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-11,CANCEL,,,,,,,Tidak perlu ditindaklanjuti.,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,5,,,,,,,,,,,,,,,,,,,,,,,,,
+
 Alert,Entity,Cetak,Date Create PR,Date Update PR,PR Approval Date,PO Date,Date Update PO,PO Approval Date,PR Number Commercil,PO Number Commercil,SO NUMBER SMI,Date Create PR SMI,Date Update PR SMI,PR Approval Date SMI,PO Date SMI,Date Update PO SMI,PO Approval Date SMI,PR Number SMI,PO Number SMI,Tanggal SPH SMI,Tanggal SPH Approve Komersil,Link SPH,Part Number,Description1,Description 2,Qty PR,Qty PR Processed ,Qty PO Receipt,Qty PO Outstanding,Due Date,Status,Keterangan,Quarter,HPP,Kategori - F M S N,Jenis
 OK,SEA,RO,24/11/2025,24/11/2025,27/11/2025,,13/01/2026,13/01/2026,PR3025110900014376,PO3025120900008457,SO7125120000016614,18/12/2025,18/12/2025,18/12/2025,19/12/2025,13/01/2026,13/01/2026,PR7125120000026810,PO7125120000025452,,,11_273_Penawaran harga Cetak Al Quran Cordova Tilawah Terjemah Sedang HVS HC_(SEA) (2).pdf,PT99300007252,Al Quran Cordova Tilawah Terjemah Sedang HVS HC,Cordova A5 HVS HC,12.000,12.000,12.000,0,,Closing,,2025,,Fast Moving,Al Quran
 OK,SEA,RO,23/12/2025,23/12/2025,29/12/2025,,13/01/2026,13/01/2026,PR3025120900028387,PO3025120900007079,SO7125120000017795,23/12/2025,23/12/2025,23/12/2025,19/12/2025,13/01/2026,13/01/2026,PR7125120000034074,PO7125120000020561,,,https://drive.google.com/file/d/1uIdhLFySlzigpWFEROQHKulX-GA52NsC/view?usp=sharing,PT30251209017,Al Quran At Tilawah A4 HVS HC - Biru,At Tilawah A4 HC,1.500,1.500,1.500,0,,Closing,,2025,,Fast Moving,Al Quran
